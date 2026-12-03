@@ -190,7 +190,7 @@ partially supplied nested objects and per-profile options. Explicit false values
 Formats without application preferences leave them unchanged. Canonical snapshots must include every proxy or independent jump credential still needed.
 Omitted credentials clear the previous values and their encrypted copies. The local
 credentials used to fetch the subscription survive refresh. See the [profile import
-rules](configuration.md#import-merge-and-export). Unsupported profiles and fields produce warnings while supported
+rules](configuration.md#import-merge-and-export). Unknown transport names are valid. Skip those profiles with a warning and ignore selection and failover references to their IDs. References to IDs absent from the document remain invalid. Unsupported profiles and fields produce warnings while supported
 content applies. If no usable profiles remain, preserve the previous snapshot.
 Check protocol limits on the merged profiles before committing. For example, each SOCKS5 username and password is limited to 255 UTF-8 bytes. An oversized value rejects the source and refresh proceeds to the next configured URL. Allow profiles that need credentials entered later.
 Validate and apply atomically; persistence or native proxy-setting failures roll

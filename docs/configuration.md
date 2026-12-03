@@ -10,7 +10,7 @@ Names, color indices, uppercase two-letter country codes and array order describ
 profile appearance. Existing local order is retained during merge; new IDs append.
 
 Common types are HTTPS, HTTPS_JUMP, SSH, SSH_JUMP, SOCKS5 and MASQUE. Never silently
-convert an unsupported protocol or flatten a jump chain. Report unsupported profiles.
+convert an unsupported protocol or flatten a jump chain. Every client must skip profiles with an unrecognized or unimplemented transport and warn the user. A nonblank unknown transport name is valid in v8 and v9. Interpret only supported transports and never export skipped profiles.
 Host is a hostname or IP literal without scheme/path/port; ports are 1–65535.
 Jump profiles require a separate host/port and optionally independent credentials;
 `sameAuthentication` defaults to true. SOCKS5 usernames may contain colons; HTTP
