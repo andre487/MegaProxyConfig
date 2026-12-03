@@ -209,9 +209,12 @@ No platform-specific settings schema is defined by this protocol.
    common fields and the receiver's own platform section. Report discarded fields
    and fingerprint resets in the refresh status; do not log names, credentials or
    contents of discarded fields. A warning does not invalidate otherwise usable profiles.
-3. Update matching canonical IDs and track subscription ownership. Remove only
-   missing profiles previously owned by the subscription. Keep unrelated local IDs.
-   A matching canonical ID identifies the same profile; replacing it adopts that ID.
+3. On both scheduled refresh and Update now, create subscription-owned profiles for new
+   canonical IDs. Update existing profiles or remove missing ones only if this subscription
+   already owns them. If any incoming ID belongs to a separately managed profile, reject the
+   entire snapshot before committing and try the next source. If all sources fail, keep the
+   previous configuration and ownership. To transfer a local profile to a subscription,
+   the user can explicitly import a configuration containing that profile and the subscription.
    Legacy formats reconcile only unique matches among previously owned profiles.
 4. Apply only supplied supported preferences, preserving omitted nested values.
    Preserve local source credentials, interval and pause state when replacing URLs.
