@@ -187,9 +187,10 @@ endpoint; ambiguous or completely changed profiles receive new local IDs.
 Apply explicitly supplied supported settings represented by the source format.
 Canonical MegaProxy snapshots preserve omitted supported preferences, including
 partially supplied nested objects and per-profile options. Explicit false values and empty arrays replace their settings.
-Formats without application preferences leave them unchanged. Omitted exported passwords retain
-saved credentials according to ordinary import semantics; explicit empty values
-clear them. Unsupported profiles and fields produce warnings while supported
+Formats without application preferences leave them unchanged. Canonical snapshots must include every proxy or independent jump credential still needed.
+Omitted credentials clear the previous values and their encrypted copies. The local
+credentials used to fetch the subscription survive refresh. See the [profile import
+rules](configuration.md#import-merge-and-export). Unsupported profiles and fields produce warnings while supported
 content applies. If no usable profiles remain, preserve the previous snapshot.
 Validate and apply atomically; persistence or native proxy-setting failures roll
 back the update. Failed updates must not remove working profiles or disconnect
