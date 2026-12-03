@@ -187,10 +187,12 @@ endpoint; ambiguous or completely changed profiles receive new local IDs.
 Apply explicitly supplied supported settings represented by the source format.
 Canonical MegaProxy snapshots preserve omitted supported preferences, including
 partially supplied nested objects and per-profile options. Explicit false values and empty arrays replace their settings.
-Formats without application preferences leave them unchanged. Omitted exported passwords retain
-saved credentials according to ordinary import semantics; explicit empty values
-clear them. Unsupported profiles and fields produce warnings while supported
+Formats without application preferences leave them unchanged. Canonical snapshots must include every proxy or independent jump credential still needed.
+Omitted credentials clear the previous values and their encrypted copies. The local
+credentials used to fetch the subscription survive refresh. See the [profile import
+rules](configuration.md#import-merge-and-export). Unknown transport names are valid. Skip those profiles with a warning and ignore selection and failover references to their IDs. References to IDs absent from the document remain invalid. Unsupported profiles and fields produce warnings while supported
 content applies. If no usable profiles remain, preserve the previous snapshot.
+Check protocol limits on the merged profiles before committing. For example, each SOCKS5 username and password is limited to 255 UTF-8 bytes. An oversized value rejects the source and refresh proceeds to the next configured URL. Allow profiles that need credentials entered later.
 Validate and apply atomically; persistence or native proxy-setting failures roll
 back the update. Failed updates must not remove working profiles or disconnect
 an otherwise unchanged active connection.
@@ -207,9 +209,12 @@ No platform-specific settings schema is defined by this protocol.
    common fields and the receiver's own platform section. Report discarded fields
    and fingerprint resets in the refresh status; do not log names, credentials or
    contents of discarded fields. A warning does not invalidate otherwise usable profiles.
-3. Update matching canonical IDs and track subscription ownership. Remove only
-   missing profiles previously owned by the subscription. Keep unrelated local IDs.
-   A matching canonical ID identifies the same profile; replacing it adopts that ID.
+3. On both scheduled refresh and Update now, create subscription-owned profiles for new
+   canonical IDs. Update existing profiles or remove missing ones only if this subscription
+   already owns them. If any incoming ID belongs to a separately managed profile, reject the
+   entire snapshot before committing and try the next source. If all sources fail, keep the
+   previous configuration and ownership. To transfer a local profile to a subscription,
+   the user can explicitly import a configuration containing that profile and the subscription.
    Legacy formats reconcile only unique matches among previously owned profiles.
 4. Apply only supplied supported preferences, preserving omitted nested values.
    Preserve local source credentials, interval and pause state when replacing URLs.

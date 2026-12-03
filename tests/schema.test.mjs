@@ -69,7 +69,7 @@ test('SOCKS5 is valid in both shared and Android contracts', async () => {
   assert.equal(shared(config), false)
   assert.equal(android(config), false)
   config.profiles[0].proxy.type = 'SOCKS4'
-  assert.equal(shared(config), false)
+  assert.ok(shared(config))
 })
 
 
@@ -224,6 +224,19 @@ test('versioned examples validate only against the matching contract', async () 
       assert.equal(current(config), version === 9)
       assert.equal(shared(config), version === 8)
       assert.equal(android(config), version === 8)
+    }
+  }
+})
+
+test('Unknown transport names are valid without known-transport endpoint fields', async () => {
+  for (const [version, validate] of [[8, android], [8, shared], [9, current]]) {
+    const doc = await read(`examples/android-v${version}.json`)
+    const profile = {id: 'future', proxy: {type: 'FUTURE', endpoint: {path: 'example'}}}
+    doc.profiles.push(profile)
+    assert.ok(validate(doc), JSON.stringify(validate.errors))
+    for (const type of ['', ' ', null, 42, 'HTTPS', 'SSH_JUMP']) {
+      profile.proxy.type = type
+      assert.equal(validate(doc), false)
     }
   }
 })

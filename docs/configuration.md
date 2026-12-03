@@ -10,7 +10,7 @@ Names, color indices, uppercase two-letter country codes and array order describ
 profile appearance. Existing local order is retained during merge; new IDs append.
 
 Common types are HTTPS, HTTPS_JUMP, SSH, SSH_JUMP, SOCKS5 and MASQUE. Never silently
-convert an unsupported protocol or flatten a jump chain. Report unsupported profiles.
+convert an unsupported protocol or flatten a jump chain. Every client must skip profiles with an unrecognized or unimplemented transport and warn the user. A nonblank unknown transport name is valid in v8 and v9. Interpret only supported transports and never export skipped profiles.
 Host is a hostname or IP literal without scheme/path/port; ports are 1–65535.
 Jump profiles require a separate host/port and optionally independent credentials;
 `sameAuthentication` defaults to true. SOCKS5 usernames may contain colons; HTTP
@@ -111,11 +111,15 @@ retain missing local profiles unless removal was explicitly selected. Absent
 supported options retain their current values; false and empty arrays apply.
 Manual import never authorizes connection by itself.
 
-Omitted passwords/private keys retain existing secrets only when protocol, normalized
-host, port and username match. Shared jump authentication requires both endpoints
-to match; independent jump secrets use the jump identity. Explicit empty strings
-clear secrets. Missing subscription passwords follow the same URL/account rule.
-Credentials must never migrate to a replacement recipient.
+Match profiles by ID in manual MegaProxy JSON imports and subscription snapshots.
+For each omitted optional non-credential field, keep the existing value or use the
+client default for a new profile. Apply explicit false values and empty arrays.
+
+An omitted proxy or independent jump username, password or SSH private key clears
+that credential even for the same endpoint and account. Discard its previous encrypted
+copy even if it cannot currently be decrypted. Clearing a key clears its saved passphrase.
+An explicit empty credential has the same effect. Shared jump authentication uses the
+resulting primary credentials. Subscription download credentials follow the delivery protocol.
 
 Provide visible password and private-key export choices before saving. Default
 checkbox states are client policy and must be accurately documented; an opt out
